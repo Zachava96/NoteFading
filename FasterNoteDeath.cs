@@ -46,6 +46,9 @@ namespace FasterNoteDeath
         }
     }
 
+    // This is just a marker to know if we've already applied the fade effect to this note
+    public sealed class NoteFadedMarker : MonoBehaviour { }
+
     [HarmonyPatch(typeof(BaseKillableNote))]
     [HarmonyPatch("RhythmUpdate_Dead")]
     class BaseKillableNotePatches
@@ -53,26 +56,60 @@ namespace FasterNoteDeath
         static void Prefix(ref BaseKillableNote __instance)
 		{
             // Brawl notes don't need to fade, since they disappear instantly by default.
-            if (__instance is BrawlNote)
+            if (__instance is BrawlNote) return;
+
+            // Check if we added the fade effect already
+            if (__instance.GetComponent<NoteFadedMarker>() != null) return;
+
+            // deathTimer counts down from 1 to 0, so calculate when to start fading
+            float fadeStartTime = 1 - FasterNoteDeath.StartFade.Value;
+
+            // Wait until we reach the fade start time
+            if (__instance.deathTimer > fadeStartTime) return;
+
+            float fadeDuration = FasterNoteDeath.FadeTimer.Value;
+
+            // copy ref param to a local variable so we can use it inside lambdas
+            var instance = __instance;
+
+            // Add the marker so we don't apply the fade effect multiple times
+            instance.gameObject.AddComponent<NoteFadedMarker>();
+
+            // for each SpriteRenderer in the note, fade it out over FadeTimer seconds
+            foreach (SpriteRenderer sr in instance.GetComponentsInChildren<SpriteRenderer>())
             {
-                return;
+                sr.DOFade(0f, fadeDuration).OnComplete(() =>
+                {
+                    // destroy the note object after fading out
+                    if (instance.gameObject != null)
+                    {
+                        UnityEngine.Object.Destroy(instance.gameObject);
+                    }
+                });
             }
 
-            float fadeStartTime = 1 - FasterNoteDeath.StartFade.Value;
-            // FasterNoteDeath.Logger.LogInfo($"deathTimer: {__instance.deathTimer}, fadeStartTime: {fadeStartTime}, rotation.z: {__instance.rotation.z}, target rotation z: {(fadeStartTime + 0.01f) * 5f}");
-            // Adding 0.05 to fadeStartTime for the rotation check is needed. Might break if framerate is very high?
-            // Need to run this only once (or at least as few times as possible)
-			if (__instance.deathTimer <= fadeStartTime && Math.Abs(__instance.rotation.z) <= (fadeStartTime + 0.05f) * 5f)
-			{
-				//for each SpriteRenderer in the note, fade it out over FadeTimer seconds
-                SpriteRenderer[] spriteRenderers = __instance.GetComponentsInChildren<SpriteRenderer>();
-
-                foreach (SpriteRenderer sr in spriteRenderers)
+            // for each TrailRenderer in the note, fade it out over FadeTimer seconds
+            foreach (TrailRenderer tr in instance.GetComponentsInChildren<TrailRenderer>())
+            {
+                var keys = tr.colorGradient.alphaKeys;
+                for (int i = 0; i < keys.Length; i++)
                 {
-                    sr.DOFade(0f, FasterNoteDeath.FadeTimer.Value);
+                    int idx = i;
+                    DOTween.To(
+                        () => keys[idx].alpha,
+                        x =>
+                        {
+                            keys[idx].alpha = x;
+                            var newGrad = tr.colorGradient;
+                            newGrad.alphaKeys = keys;
+                            tr.colorGradient = newGrad;
+                        },
+                        0f,
+                        fadeDuration
+                    );
                 }
-                
-			}
+            }
+
             return;
 		}
     }

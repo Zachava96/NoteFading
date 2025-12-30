@@ -1,8 +1,6 @@
-# Critical Combo Display
+# Note Fading
 
-This mod for UNBEATABLE allows the "FULL COMBO" text to display "CRITICAL COMBO" if you are playing a song in critical mode and you have not gotten below a "CRITICAL" judgement.
-
-![Image showing "CRITICAL COMBO"](CriticalComboDisplay.jpg)
+This mod for UNBEATABLE allows you to adjust when hit notes fade away.
 
 ## Compatible game versions
 
@@ -16,6 +14,6 @@ This mod for UNBEATABLE allows the "FULL COMBO" text to display "CRITICAL COMBO"
 
 1. Download and install BepInEx into your game directory (if you use [CustomBeatmaps](https://github.com/unbeatable-modding/CustomBeatmapsV5), you have this installed already)
 2. Run the game, then close it
-3. [Download this mod](https://github.com/Zachava96/CriticalComboDisplay/releases)
+3. [Download this mod](https://github.com/Zachava96/NoteFading/releases)
 4. Merge the BepInEx folder from this mod with the BepInEx folder in your game directory
 5. Run the game

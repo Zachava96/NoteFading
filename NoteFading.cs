@@ -9,13 +9,13 @@ using DG.Tweening.Plugins.Options;
 using UnityEngine;
 using System;
 
-namespace FasterNoteDeath
+namespace NoteFading
 {
     [BepInPlugin(PLUGIN_GUID, PLUGIN_NAME, PLUGIN_VERSION)]
     [BepInProcess("UNBEATABLE.exe")]
-    public class FasterNoteDeath : BaseUnityPlugin
+    public class NoteFading : BaseUnityPlugin
     {
-        public const string PLUGIN_GUID = "net.zachava.fasternotedeath";
+        public const string PLUGIN_GUID = "net.zachava.notefading";
         public const string PLUGIN_NAME = "Faster Note Death";
         public const string PLUGIN_VERSION = "1.0.0";
         internal static new ManualLogSource Logger;
@@ -62,12 +62,12 @@ namespace FasterNoteDeath
             if (__instance.GetComponent<NoteFadedMarker>() != null) return;
 
             // deathTimer counts down from 1 to 0, so calculate when to start fading
-            float fadeStartTime = 1 - FasterNoteDeath.StartFade.Value;
+            float fadeStartTime = 1 - NoteFading.StartFade.Value;
 
             // Wait until we reach the fade start time
             if (__instance.deathTimer > fadeStartTime) return;
 
-            float fadeDuration = FasterNoteDeath.FadeTimer.Value;
+            float fadeDuration = NoteFading.FadeTimer.Value;
 
             // copy ref param to a local variable so we can use it inside lambdas
             var instance = __instance;

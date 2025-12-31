@@ -17,3 +17,12 @@ This mod for UNBEATABLE allows you to adjust when hit notes fade away.
 3. [Download this mod](https://github.com/Zachava96/NoteFading/releases)
 4. Merge the BepInEx folder from this mod with the BepInEx folder in your game directory
 5. Run the game
+
+## Configuration
+
+You can change these options in the `BepInEx/config/net.zachava.notefading.cfg` file:
+
+- `StartFade`
+    - Sets how long (in seconds) after the note is hit it will start to fade.
+- `FadeDuration`
+    - Sets how long (in seconds) it will take the note to fade completely after it starts to fade.

@@ -16,11 +16,11 @@ namespace NoteFading
     public class NoteFading : BaseUnityPlugin
     {
         public const string PLUGIN_GUID = "net.zachava.notefading";
-        public const string PLUGIN_NAME = "Faster Note Death";
+        public const string PLUGIN_NAME = "Note Fading";
         public const string PLUGIN_VERSION = "1.0.0";
         internal static new ManualLogSource Logger;
         public static ConfigEntry<float> StartFade;
-        public static ConfigEntry<float> FadeTimer;
+        public static ConfigEntry<float> FadeDuration;
 
 
         private void Awake()
@@ -33,10 +33,10 @@ namespace NoteFading
                 "The time in seconds after hitting a note it starts to disappear.\n" +
                 "Set to 0 to instantly start fading."
             );
-            FadeTimer = Config.Bind(
+            FadeDuration = Config.Bind(
                 "General",
-                "FadeTimer",
-                0.5f,
+                "FadeDuration",
+                0.25f,
                 "The time in seconds it takes for a note to fully disappear after starting to fade."
             );
             Logger.LogInfo($"Plugin {PLUGIN_GUID} is loaded!");
@@ -67,7 +67,7 @@ namespace NoteFading
             // Wait until we reach the fade start time
             if (__instance.deathTimer > fadeStartTime) return;
 
-            float fadeDuration = NoteFading.FadeTimer.Value;
+            float fadeDuration = NoteFading.FadeDuration.Value;
 
             // copy ref param to a local variable so we can use it inside lambdas
             var instance = __instance;
@@ -75,20 +75,21 @@ namespace NoteFading
             // Add the marker so we don't apply the fade effect multiple times
             instance.gameObject.AddComponent<NoteFadedMarker>();
 
-            // for each SpriteRenderer in the note, fade it out over FadeTimer seconds
+            // for each SpriteRenderer in the note, fade it out over fadeDuration seconds
             foreach (SpriteRenderer sr in instance.GetComponentsInChildren<SpriteRenderer>())
             {
                 sr.DOFade(0f, fadeDuration).OnComplete(() =>
                 {
-                    // destroy the note object after fading out
-                    if (instance.gameObject != null)
+                    // destroy the note object after fading out, unless it's the final note
+                    // destroying the final note can cause issues with level completion
+                    if (instance.gameObject != null && !instance.final)
                     {
                         UnityEngine.Object.Destroy(instance.gameObject);
                     }
                 });
             }
 
-            // for each TrailRenderer in the note, fade it out over FadeTimer seconds
+            // for each TrailRenderer in the note, fade it out over fadeDuration seconds
             foreach (TrailRenderer tr in instance.GetComponentsInChildren<TrailRenderer>())
             {
                 var keys = tr.colorGradient.alphaKeys;

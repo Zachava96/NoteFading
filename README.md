@@ -2,9 +2,11 @@
 
 This mod for UNBEATABLE allows you to adjust when hit notes fade away.
 
+Please note that this mod is unofficial and not endorsed by D-CELL GAMES in any way.
+
 ## Compatible game versions
 
-- UNBEATABLE (tested with `v1.6.1`)
+- UNBEATABLE (tested with `v1.7.3`)
 
 ## Requirements
 

@@ -1,5 +1,7 @@
 # Note Fading
 
+### This mod is now deprecated, as the base game now includes this option as of v2.0.
+
 This mod for UNBEATABLE allows you to adjust when hit notes fade away.
 
 Please note that this mod is unofficial and not endorsed by D-CELL GAMES in any way.
